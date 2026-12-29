@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="card form-card-narrow" style="text-align:center;padding:2rem;">
+  <h1>Something Went Wrong</h1>
+  <p class="muted">An unexpected server error occurred. The details have been logged for our technical team.</p>
+  <div class="mt-2">
+    <a href="/" class="btn btn-primary">Return Home</a>
+  </div>
+</div>
+{% endblock %}

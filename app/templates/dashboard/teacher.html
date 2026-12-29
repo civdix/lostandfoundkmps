@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Teacher Dashboard</h1>
+    <p class="muted" style="margin:0.2rem 0 0;">
+      {{ current_user.full_name }}
+      {% if current_user.employee_id %} · Emp ID: <strong>{{ current_user.employee_id }}</strong>{% endif %}
+      {% if current_user.branch %} · {{ current_user.branch.name }}{% endif %}
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a href="/items/report/found" class="btn btn-accent">Report Found Item</a>
+    <a href="/items/report/lost" class="btn btn-primary">Report Lost Item</a>
+    <a href="/items" class="btn btn-outline">Search All Branches</a>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Found Items Pending Verification ({{ pending_items|length }})</h2>
+    </div>
+    {% if pending_items %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Location</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for it in pending_items %}
+              <tr>
+                <td><a href="/items/{{ it.item_code }}"><strong>{{ it.title }}</strong></a><br><span class="item-code">{{ it.item_code }}</span></td>
+                <td>{{ it.found_location or '-' }}</td>
+                <td>
+                  <form action="/admin/items/{{ it.id }}/approve" method="post" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No pending found reports in your branch.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Claims Needing Attention ({{ pending_claims|length }})</h2>
+    </div>
+    {% if pending_claims %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Claim</th><th>Item</th><th>Claimant</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for c in pending_claims %}
+              <tr>
+                <td>#{{ c.id }}</td>
+                <td>{{ c.item.title if c.item else '-' }}</td>
+                <td>{{ c.claimant.full_name if c.claimant else '-' }}</td>
+                <td><a href="/claims/{{ c.id }}" class="btn btn-sm btn-primary">Review</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No pending claims right now.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card mt-2">
+  <div class="card-header">
+    <h2 class="card-title">Recent Branch Reports</h2>
+  </div>
+  {% if recent_items %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Type</th><th>Title</th><th>Category</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for it in recent_items %}
+            <tr>
+              <td><a href="/items/{{ it.item_code }}">{{ it.item_code }}</a></td>
+              <td><span class="badge badge-{{ it.type.lower() }}">{{ it.type }}</span></td>
+              <td>{{ it.title }}</td>
+              <td>{{ it.category }}</td>
+              <td><span class="badge badge-{{ it.status.lower() }}">{{ it.status.replace('_', ' ') }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No recent items for your branch.</p>
+  {% endif %}
+</section>
+{% endblock %}

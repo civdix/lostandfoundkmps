@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="/static/img/favicon.png">
+  <link rel="stylesheet" href="/static/css/main.css?v=3">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/forms.css?v=2">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link">
+        <span class="brand-badge">
+          <img src="/static/img/kmgs-emblem.png" alt="KMGS Logo" class="brand-logo">
+        </span>
+        <span>
+          <span>{{ app_name }}</span>
+          <span class="brand-sub">Kanha Makhan Group of Schools</span>
+        </span>
+      </a>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">
+        ☰ Menu
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+        <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Home</a>
+        <a href="/items" class="nav-link {% if request.url.path == '/items' %}active{% endif %}">Search</a>
+        <a href="/items/report/lost" class="nav-link {% if request.url.path == '/items/report/lost' %}active{% endif %}">Report Lost</a>
+        <a href="/items/report/found" class="nav-link {% if request.url.path == '/items/report/found' %}active{% endif %}">Report Found</a>
+
+        {% if current_user %}
+          <a href="/items/my" class="nav-link {% if request.url.path == '/items/my' %}active{% endif %}">My Reports</a>
+          <a href="/claims" class="nav-link {% if request.url.path.startswith('/claims') %}active{% endif %}">My Claims</a>
+          <a href="/notifications" class="nav-link nav-pill {% if request.url.path.startswith('/notifications') %}active{% endif %}">
+            Notifications
+            {% if unread_count > 0 %}
+              <span class="notif-count">{{ unread_count }}</span>
+            {% endif %}
+          </a>
+          <a href="{% if is_admin %}/admin{% else %}/dashboard{% endif %}" class="nav-link {% if request.url.path.startswith('/dashboard') or request.url.path.startswith('/admin') %}active{% endif %}">
+            {% if is_admin %}Admin{% else %}Dashboard{% endif %}
+          </a>
+          <div class="nav-user-group">
+            <span class="nav-link" style="opacity:0.9;">{{ current_user.full_name.split(' ')[0] }} ({{ current_user.role.replace('_', ' ').title() }})</span>
+            <form action="/logout" method="post" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-sm btn-ghost-light">Logout</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="nav-user-group">
+            <a href="/login" class="btn btn-sm btn-ghost-light">Login</a>
+            <a href="/register" class="btn btn-sm btn-accent">Register</a>
+          </div>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% if flash_success %}
+        <div class="alert alert-success" role="status">{{ flash_success }}</div>
+      {% endif %}
+      {% if flash_error or error %}
+        <div class="alert alert-error" role="alert">{{ flash_error or error }}</div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/static/img/kmgs-emblem.png" alt="KMGS Logo" class="footer-logo">
+        <span><strong>{{ app_name }}</strong> — {{ app_tagline }}</span>
+      </div>
+      <div>
+        <a href="/items" style="color:#fde68a;">Search Found Items</a> ·
+        <a href="/docs" style="color:#cbd5e1;">API Docs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

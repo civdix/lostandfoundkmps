@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Reports &amp; Matches — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>My Reports &amp; SmartMatch Results</h1>
+  <div class="hero-actions">
+    <a href="/items/report/lost" class="btn btn-primary btn-sm">+ Report Lost</a>
+    <a href="/items/report/found" class="btn btn-accent btn-sm">+ Report Found</a>
+  </div>
+</div>
+
+{% if matches %}
+<section class="card match-card mb-2">
+  <div class="card-header">
+    <h2 class="card-title">SmartMatch Suggestions ({{ matches|length }})</h2>
+  </div>
+  <div class="grid grid-2">
+    {% for m in matches %}
+      <div class="card" style="padding:0.9rem;">
+        <span class="match-score">{{ m.score }}% Match</span>
+        <h3 style="margin:0.4rem 0;">{{ m.found_item.title if m.found_item.visibility != 'RESTRICTED' else m.found_item.category }}</h3>
+        <div class="muted" style="font-size:0.85rem;">Found at {{ m.found_item.branch.short_name if m.found_item.branch else 'KMGS' }}</div>
+        <div class="reason-list">
+          {% for r in m.matching_reasons %}
+            <span class="reason-chip">{{ r }}</span>
+          {% endfor %}
+        </div>
+        <a href="/items/{{ m.found_item.item_code }}" class="btn btn-success btn-sm">Open Found Item</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">My Lost Items ({{ lost_items|length }})</h2></div>
+    {% if lost_items %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Title</th><th>Branch</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for it in lost_items %}
+              <tr>
+                <td><a href="/items/{{ it.item_code }}">{{ it.item_code }}</a></td>
+                <td>{{ it.title }}</td>
+                <td>{{ it.branch.short_name if it.branch else '-' }}</td>
+                <td><span class="badge badge-{{ it.status.lower() }}">{{ it.status.replace('_', ' ') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No lost item reports yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">My Found Items ({{ found_items|length }})</h2></div>
+    {% if found_items %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Title</th><th>Branch</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for it in found_items %}
+              <tr>
+                <td><a href="/items/{{ it.item_code }}">{{ it.item_code }}</a></td>
+                <td>{{ it.title }}</td>
+                <td>{{ it.branch.short_name if it.branch else '-' }}</td>
+                <td><span class="badge badge-{{ it.status.lower() }}">{{ it.status.replace('_', ' ') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No found item reports yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

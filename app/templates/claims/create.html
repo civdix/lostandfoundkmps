@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Claim Item {{ item.item_code }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-header">
+    <h1 class="card-title">Claim Verification — {{ item.title }}</h1>
+    <span class="item-code">{{ item.item_code }}</span>
+  </div>
+
+  <div class="alert alert-info">
+    Provide specific private details (such as stickers, phone case, wallpaper, contents inside a bag, or scratches) so your branch admin can verify ownership.
+  </div>
+
+  <form action="/items/{{ item.id }}/claim" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-group">
+      <label for="claim_reason">Why do you believe this item belongs to you? <span class="required-star">*</span></label>
+      <textarea id="claim_reason" name="claim_reason" rows="3" required placeholder="Explain how and where you lost it..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="verification_answer">Describe at least one unique identifying feature <span class="required-star">*</span></label>
+      <textarea id="verification_answer" name="verification_answer" rows="3" required placeholder="e.g. Krishna sticker on back, blue silicone case, mountain wallpaper, math notebook inside..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="lost_when">When did you lose it?</label>
+      <input type="text" id="lost_when" name="lost_when" placeholder="e.g. 18 Dec 2026 around 12:30 PM">
+    </div>
+
+    <div class="form-group">
+      <label for="proof_image">Upload Proof if available (receipt, old photo, ID — optional)</label>
+      <input type="file" id="proof_image" name="proof_image" accept=".jpg,.jpeg,.png,.webp" data-preview="proof-preview">
+      <span id="upload-client-error" class="help-text" style="color:var(--danger);"></span>
+      <img id="proof-preview" class="preview-box" alt="Proof preview">
+    </div>
+
+    <button type="submit" class="btn btn-accent">Submit Claim</button>
+    <a href="/items/{{ item.item_code }}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/items.js"></script>
+{% endblock %}

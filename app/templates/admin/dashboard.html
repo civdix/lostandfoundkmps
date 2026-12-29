@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  {% include "admin/_sidebar.html" %}
+
+  <div>
+    <div class="section-header">
+      <div>
+        <h1>{% if is_super_admin %}KMGS Central Admin Dashboard{% else %}{{ current_user.branch.short_name if current_user.branch else 'Branch' }} Admin Dashboard{% endif %}</h1>
+        <p class="muted" style="margin:0.2rem 0 0;">
+          {% if is_super_admin %}Organization-wide overview across all branches{% else %}Scoped to your assigned school branch{% endif %}
+        </p>
+      </div>
+      <a href="/admin/analytics" class="btn btn-outline btn-sm">Full Analytics →</a>
+    </div>
+
+    <div class="grid grid-4 mb-2">
+      {% if is_super_admin %}
+        <div class="stat-card"><div class="stat-label">Active Branches</div><div class="stat-value">{{ analytics.total_branches }}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">{{ analytics.total_users }}</div></div>
+      {% endif %}
+      <div class="stat-card danger"><div class="stat-label">Total Lost</div><div class="stat-value">{{ analytics.total_lost }}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Found</div><div class="stat-value">{{ analytics.total_found }}</div></div>
+      <div class="stat-card accent"><div class="stat-label">Pending Review</div><div class="stat-value">{{ analytics.pending_review }}</div></div>
+      <div class="stat-card accent"><div class="stat-label">Pending Claims</div><div class="stat-value">{{ analytics.pending_claims }}</div></div>
+      <div class="stat-card success"><div class="stat-label">Returned</div><div class="stat-value">{{ analytics.returned_count }}</div></div>
+      <div class="stat-card success"><div class="stat-label">Return Rate</div><div class="stat-value">{{ analytics.return_rate }}%</div></div>
+    </div>
+
+    <div class="grid grid-2">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Found Reports Pending Approval ({{ pending_items|length }})</h2>
+          <a href="/admin/items?status=PENDING_REVIEW" class="btn btn-sm btn-outline">View All</a>
+        </div>
+        {% if pending_items %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Branch</th><th>Actions</th></tr></thead>
+              <tbody>
+                {% for it in pending_items %}
+                  <tr>
+                    <td><a href="/items/{{ it.item_code }}"><strong>{{ it.title }}</strong></a><br><span class="item-code">{{ it.item_code }}</span></td>
+                    <td>{{ it.branch.short_name if it.branch else '-' }}</td>
+                    <td>
+                      <form action="/admin/items/{{ it.id }}/approve" method="post" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                      </form>
+                      <form action="/admin/items/{{ it.id }}/reject" method="post" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="muted">No found reports awaiting review.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pending Claims ({{ pending_claims|length }})</h2>
+          <a href="/admin/claims?status=PENDING" class="btn btn-sm btn-outline">View All</a>
+        </div>
+        {% if pending_claims %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Claim</th><th>Item</th><th>Claimant</th><th>Action</th></tr></thead>
+              <tbody>
+                {% for c in pending_claims %}
+                  <tr>
+                    <td>#{{ c.id }}</td>
+                    <td>{{ c.item.item_code if c.item else '-' }}</td>
+                    <td>{{ c.claimant.full_name if c.claimant else '-' }}</td>
+                    <td><a href="/claims/{{ c.id }}" class="btn btn-sm btn-primary">Verify</a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="muted">No pending claims.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    {% if is_super_admin and analytics.branch_rows %}
+      <section class="card mt-2">
+        <div class="card-header"><h2 class="card-title">Branch Comparison</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Branch</th><th>Lost</th><th>Found</th><th>Pending Review</th><th>Returned</th><th>Return Rate</th></tr></thead>
+            <tbody>
+              {% for b in analytics.branch_rows %}
+                <tr>
+                  <td><strong>{{ b.short_name }}</strong></td>
+                  <td>{{ b.lost }}</td>
+                  <td>{{ b.found }}</td>
+                  <td>{{ b.pending_review }}</td>
+                  <td>{{ b.returned }}</td>
+                  <td>{{ b.return_rate }}%</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Welcome, {{ current_user.full_name }}</h1>
+    <p class="muted" style="margin:0.2rem 0 0;">
+      {{ current_user.role.title() }}
+      {% if current_user.admission_no %} · Adm No: <strong>{{ current_user.admission_no }}</strong>{% endif %}
+      {% if current_user.branch %} · {{ current_user.branch.name }}{% endif %}
+      {% if current_user.class_name %} · Class {{ current_user.class_name }}{% if current_user.section %}-{{ current_user.section }}{% endif %}{% endif %}
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a href="/items/report/lost" class="btn btn-primary">Report Lost Item</a>
+    <a href="/items/report/found" class="btn btn-accent">Report Found Item</a>
+    <a href="/items" class="btn btn-outline">Search Found Items</a>
+  </div>
+</div>
+
+{% if matches %}
+<section class="card match-card mb-2">
+  <div class="card-header">
+    <h2 class="card-title">SmartMatch — Possible Matches Across KMGS Campuses ({{ matches|length }})</h2>
+  </div>
+  <div class="grid grid-2">
+    {% for m in matches %}
+      <div class="card" style="padding:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <span class="match-score">{{ m.score }}% Possible Match</span>
+          <span class="item-code">{{ m.found_item.item_code }}</span>
+        </div>
+        <h3 style="margin:0.5rem 0 0.25rem;">{{ m.found_item.title if m.found_item.visibility != 'RESTRICTED' else m.found_item.category }}</h3>
+        <div class="muted" style="font-size:0.86rem;">
+          Found at <strong>{{ m.found_item.branch.short_name if m.found_item.branch else 'KMGS' }}</strong>
+          {% if m.found_item.found_date %} on {{ m.found_item.found_date }}{% endif %}
+          (for your lost: <em>{{ m.lost_item.title }}</em>)
+        </div>
+        <div class="reason-list">
+          {% for r in m.matching_reasons %}
+            <span class="reason-chip">{{ r }}</span>
+          {% endfor %}
+        </div>
+        <a href="/items/{{ m.found_item.item_code }}" class="btn btn-success btn-sm mt-1">View &amp; Claim Item</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">My Lost Reports ({{ my_lost|length }})</h2>
+      <a href="/items/report/lost" class="btn btn-sm btn-outline">+ Report Lost</a>
+    </div>
+    {% if my_lost %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Branch</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for it in my_lost %}
+              <tr>
+                <td><a href="/items/{{ it.item_code }}"><strong>{{ it.title }}</strong></a><br><span class="item-code">{{ it.item_code }}</span></td>
+                <td>{{ it.branch.short_name if it.branch else '-' }}</td>
+                <td><span class="badge badge-{{ it.status.lower() }}">{{ it.status.replace('_', ' ') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">You haven't reported any lost items.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">My Found Reports ({{ my_found|length }})</h2>
+      <a href="/items/report/found" class="btn btn-sm btn-outline">+ Report Found</a>
+    </div>
+    {% if my_found %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Branch</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for it in my_found %}
+              <tr>
+                <td><a href="/items/{{ it.item_code }}"><strong>{{ it.title }}</strong></a><br><span class="item-code">{{ it.item_code }}</span></td>
+                <td>{{ it.branch.short_name if it.branch else '-' }}</td>
+                <td><span class="badge badge-{{ it.status.lower() }}">{{ it.status.replace('_', ' ') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">You haven't reported any found items.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid grid-2 mt-2">
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">My Claims ({{ my_claims|length }})</h2>
+      <a href="/claims" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    {% if my_claims %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Claim</th><th>Item</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for c in my_claims %}
+              <tr>
+                <td><a href="/claims/{{ c.id }}"><strong>Claim #{{ c.id }}</strong></a></td>
+                <td>{{ c.item.item_code if c.item else '-' }}</td>
+                <td><span class="badge badge-{{ c.status.lower() }}">{{ c.status.replace('_', ' ') }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No claims submitted yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Notifications</h2>
+      <a href="/notifications" class="btn btn-sm btn-outline">All Notifications</a>
+    </div>
+    {% if notifications %}
+      <div class="grid" style="gap:0.6rem;">
+        {% for n in notifications[:5] %}
+          <div style="padding:0.65rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:{% if not n.is_read %}var(--primary-light){% else %}var(--surface){% endif %};">
+            <strong>{{ n.title }}</strong>
+            <div class="muted" style="font-size:0.84rem;">{{ n.message }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No notifications yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

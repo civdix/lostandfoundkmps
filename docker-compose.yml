@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kmgs_lost_found
+      POSTGRES_USER: kmgs_user
+      POSTGRES_PASSWORD: kmgs_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kmgs_user -d kmgs_lost_found"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://kmgs_user:kmgs_dev_password@db:5432/kmgs_lost_found
+      SECRET_KEY: docker-dev-secret-key-change-in-prod
+      SESSION_SECRET: docker-dev-session-secret-change-in-prod
+      CSRF_SECRET: docker-dev-csrf-secret-change-in-prod
+      UPLOAD_DIR: /app/uploads
+      MAX_UPLOAD_SIZE: "5242880"
+      ENVIRONMENT: development
+      BASE_URL: http://localhost:8000
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="card form-card-narrow" style="text-align:center;padding:2rem;">
+  <h1>404 — Page or Item Not Found</h1>
+  <p class="muted">The page or item code you requested could not be found or is no longer available publicly.</p>
+  <div class="mt-2">
+    <a href="/items" class="btn btn-primary">Search Found Items</a>
+    <a href="/" class="btn btn-outline">Go Home</a>
+  </div>
+</div>
+{% endblock %}

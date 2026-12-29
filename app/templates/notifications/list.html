@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Notifications — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Notifications ({{ total }})</h1>
+  {% if notifications %}
+    <form action="/notifications/read-all" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn-outline btn-sm">Mark All as Read</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% if notifications %}
+    <div class="grid" style="gap:0.75rem;">
+      {% for n in notifications %}
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:0.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:{% if not n.is_read %}var(--primary-light){% else %}var(--surface){% endif %};">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <strong>{{ n.title }}</strong>
+              {% if not n.is_read %}<span class="badge badge-claimed">Unread</span>{% endif %}
+            </div>
+            <p style="margin:0.3rem 0;">{{ n.message }}</p>
+            <div class="muted" style="font-size:0.8rem;">
+              {{ n.created_at.strftime('%Y-%m-%d %H:%M') }}
+              {% if n.related_item_id %} · <a href="/items/{{ n.related_item_id }}">Open Item</a>{% endif %}
+              {% if n.related_claim_id %} · <a href="/claims/{{ n.related_claim_id }}">Open Claim</a>{% endif %}
+            </div>
+          </div>
+          {% if not n.is_read %}
+            <form action="/notifications/{{ n.id }}/read" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-outline btn-sm">Mark Read</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">You have no notifications yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Register — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="auth-logo-wrap">
+    <img src="/static/img/kmgs-logo.png" alt="Kanha Makhan Group of Schools" class="auth-logo">
+  </div>
+  <div class="card-header" style="justify-content:center;">
+    <h1 class="card-title" style="text-align:center;">Create KMGS Lost &amp; Found Account</h1>
+  </div>
+
+  {% set selected_role = (form_data.role if form_data and form_data.role else 'STUDENT')|upper %}
+
+  <form action="/register" method="post" id="register-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="role">I am registering as <span class="required-star">*</span></label>
+        <select id="role" name="role" required>
+          <option value="STUDENT" {% if selected_role == 'STUDENT' %}selected{% endif %}>Student (Admission No)</option>
+          <option value="TEACHER" {% if selected_role == 'TEACHER' %}selected{% endif %}>Teacher / Staff (Employee ID)</option>
+          <option value="PARENT" {% if selected_role == 'PARENT' %}selected{% endif %}>Parent / Guardian (Email)</option>
+        </select>
+        <span class="help-text">Administrator roles are assigned by school management.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="branch_id">KMGS School Branch <span class="required-star">*</span></label>
+        <select id="branch_id" name="branch_id" required>
+          <option value="">Select branch...</option>
+          {% for b in branches %}
+            <option value="{{ b.id }}" {% if form_data and form_data.branch_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" id="admission-no-group" {% if selected_role != 'STUDENT' %}hidden{% endif %}>
+        <label for="admission_no">Admission No <span class="required-star">*</span></label>
+        <input
+          type="text"
+          id="admission_no"
+          name="admission_no"
+          value="{{ form_data.admission_no if form_data else '' }}"
+          placeholder="e.g. KMGS-VND-0642"
+          {% if selected_role == 'STUDENT' %}required{% endif %}
+        >
+        <span class="help-text">Used as your login ID.</span>
+      </div>
+
+      <div class="form-group" id="employee-id-group" {% if selected_role != 'TEACHER' %}hidden{% endif %}>
+        <label for="employee_id">Employee ID <span class="required-star">*</span></label>
+        <input
+          type="text"
+          id="employee_id"
+          name="employee_id"
+          value="{{ form_data.employee_id if form_data else '' }}"
+          placeholder="e.g. EMP-MTR-1001"
+          {% if selected_role == 'TEACHER' %}required{% endif %}
+        >
+        <span class="help-text">Used as your login ID.</span>
+      </div>
+
+      <div class="form-group" id="ward-admission-group" {% if selected_role != 'PARENT' %}hidden{% endif %}>
+        <label for="student_id">Ward's Admission No (optional)</label>
+        <input
+          type="text"
+          id="student_id"
+          name="student_id"
+          value="{{ form_data.student_id if form_data else '' }}"
+          placeholder="e.g. KMGS-VND-0642"
+        >
+        <span class="help-text">Kept private; helps match your child's items.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="full_name">Full Name <span class="required-star">*</span></label>
+        <input type="text" id="full_name" name="full_name" value="{{ form_data.full_name if form_data else '' }}" required autocomplete="name">
+      </div>
+
+      <div class="form-group">
+        <label for="date_of_birth">Date of Birth <span class="required-star">*</span></label>
+        <input type="date" id="date_of_birth" name="date_of_birth" value="{{ form_data.date_of_birth if form_data else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password (min 8 chars) <span class="required-star">*</span></label>
+        <input type="password" id="password" name="password" minlength="8" required autocomplete="new-password">
+      </div>
+
+      <div class="form-group" id="email-group">
+        <label for="email">
+          Email Address
+          <span class="required-star" id="email-required-star" {% if selected_role != 'PARENT' %}hidden{% endif %}>*</span>
+          <span class="muted" id="email-optional-hint" {% if selected_role == 'PARENT' %}hidden{% endif %}>(optional)</span>
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value="{{ form_data.email if form_data else '' }}"
+          placeholder="Optional for students &amp; teachers"
+          autocomplete="email"
+          {% if selected_role == 'PARENT' %}required{% endif %}
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number <span class="muted">(optional)</span></label>
+        <input type="tel" id="phone" name="phone" value="{{ form_data.phone if form_data else '' }}" placeholder="+91-...">
+      </div>
+
+      <div class="form-group class-section-group" {% if selected_role == 'TEACHER' %}hidden{% endif %}>
+        <label for="class_name">Class <span class="muted">(optional)</span></label>
+        <input type="text" id="class_name" name="class_name" value="{{ form_data.class_name if form_data else '' }}" placeholder="e.g. 6">
+      </div>
+
+      <div class="form-group class-section-group" {% if selected_role == 'TEACHER' %}hidden{% endif %}>
+        <label for="section">Section <span class="muted">(optional)</span></label>
+        <input type="text" id="section" name="section" value="{{ form_data.section if form_data else '' }}" placeholder="e.g. B">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Account</button>
+    <a href="/login" class="btn btn-outline">Already have an account?</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const roleSelect = document.getElementById('role');
+    const admGroup = document.getElementById('admission-no-group');
+    const admInput = document.getElementById('admission_no');
+    const empGroup = document.getElementById('employee-id-group');
+    const empInput = document.getElementById('employee_id');
+    const wardGroup = document.getElementById('ward-admission-group');
+    const emailInput = document.getElementById('email');
+    const emailStar = document.getElementById('email-required-star');
+    const emailOpt = document.getElementById('email-optional-hint');
+    const classGroups = document.querySelectorAll('.class-section-group');
+
+    function syncRoleFields() {
+      const role = (roleSelect.value || 'STUDENT').toUpperCase();
+      const isStudent = role === 'STUDENT';
+      const isTeacher = role === 'TEACHER';
+      const isParent = role === 'PARENT';
+
+      admGroup.hidden = !isStudent;
+      admInput.required = isStudent;
+
+      empGroup.hidden = !isTeacher;
+      empInput.required = isTeacher;
+
+      wardGroup.hidden = !isParent;
+
+      emailInput.required = isParent;
+      emailInput.placeholder = isParent ? 'parent@example.com' : 'Optional for students & teachers';
+      emailStar.hidden = !isParent;
+      emailOpt.hidden = isParent;
+
+      classGroups.forEach((el) => {
+        el.hidden = isTeacher;
+      });
+      const classLabel = document.querySelector('label[for="class_name"]');
+      const sectionLabel = document.querySelector('label[for="section"]');
+      if (classLabel) {
+        classLabel.innerHTML = isParent ? 'Ward\'s Class <span class="muted">(optional)</span>' : 'Class <span class="muted">(optional)</span>';
+      }
+      if (sectionLabel) {
+        sectionLabel.innerHTML = isParent ? 'Ward\'s Section <span class="muted">(optional)</span>' : 'Section <span class="muted">(optional)</span>';
+      }
+    }
+
+    roleSelect.addEventListener('change', syncRoleFields);
+    syncRoleFields();
+  })();
+</script>
+{% endblock %}

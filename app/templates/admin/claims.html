@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Manage Claims — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  {% include "admin/_sidebar.html" %}
+
+  <div>
+    <div class="section-header">
+      <h1>Manage Claims ({{ total }})</h1>
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+        <a href="/admin/claims" class="btn btn-sm {% if not filter_status %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+        <a href="/admin/claims?status=PENDING" class="btn btn-sm {% if filter_status == 'PENDING' %}btn-primary{% else %}btn-outline{% endif %}">Pending</a>
+        <a href="/admin/claims?status=MORE_INFO_REQUESTED" class="btn btn-sm {% if filter_status == 'MORE_INFO_REQUESTED' %}btn-primary{% else %}btn-outline{% endif %}">More Info</a>
+        <a href="/admin/claims?status=APPROVED" class="btn btn-sm {% if filter_status == 'APPROVED' %}btn-primary{% else %}btn-outline{% endif %}">Approved</a>
+      </div>
+    </div>
+
+    <div class="card">
+      {% if claims %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Claim</th><th>Item</th><th>Claimant</th><th>Branch</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for c in claims %}
+                <tr>
+                  <td><strong>#{{ c.id }}</strong></td>
+                  <td><a href="/items/{{ c.item.item_code }}">{{ c.item.title }}</a><br><span class="item-code">{{ c.item.item_code }}</span></td>
+                  <td>{{ c.claimant.full_name }}<br><span class="muted" style="font-size:0.8rem;">{{ c.claimant.role }}</span></td>
+                  <td>{{ c.item.branch.short_name if c.item and c.item.branch else '-' }}</td>
+                  <td><span class="badge badge-{{ c.status.lower() }}">{{ c.status.replace('_', ' ') }}</span></td>
+                  <td><a href="/claims/{{ c.id }}" class="btn btn-sm btn-primary">Review / Handover</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No claims found for this filter.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

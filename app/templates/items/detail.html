@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} ({{ item.item_code }}) — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-2">
+  <a href="/items" class="btn btn-outline btn-sm">← Back to Search</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    {% if item.image_path and not item.hide_photo %}
+      <img src="/uploads/{{ item.image_path }}" alt="{{ item.title }}" style="width:100%;max-height:360px;object-fit:contain;border-radius:var(--radius-sm);background:var(--surface-alt);border:1px solid var(--border);">
+    {% else %}
+      <div class="item-thumb-placeholder" style="height:260px;">
+        <strong style="font-size:1.1rem;">{{ item.category }}</strong>
+        <span>{% if item.is_redacted %}Photo and sensitive details hidden for owner privacy{% else %}No photo uploaded{% endif %}</span>
+      </div>
+    {% endif %}
+
+    {% if full_access %}
+      <div class="mt-2" style="display:flex;align-items:center;gap:1rem;padding:0.75rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);">
+        <img src="/items/{{ item.item_code }}/qr" alt="QR code for {{ item.item_code }}" style="width:84px;height:84px;">
+        <div>
+          <div style="font-weight:700;">Lost &amp; Found QR Tag</div>
+          <div class="item-code">{{ item.item_code }}</div>
+          <a href="/items/{{ item.item_code }}/sticker" class="btn btn-outline btn-sm mt-1">Print Item Sticker</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <span class="badge badge-{{ item.type.lower() }}">{{ item.type }}</span>
+        <span class="badge badge-{{ item.status.lower() }}">{{ item.status.replace('_', ' ') }}</span>
+      </div>
+      <span class="item-code">{{ item.item_code }}</span>
+    </div>
+
+    <h1 style="margin:0.75rem 0 0.35rem;">{{ item.title }}</h1>
+
+    {% if item.is_redacted %}
+      <div class="alert alert-info">
+        Privacy Protection Active: Specific identifying details are concealed until ownership is verified.
+      </div>
+    {% endif %}
+
+    <p>{{ item.description }}</p>
+
+    <div class="table-wrap mt-2">
+      <table>
+        <tbody>
+          <tr><th>Category</th><td>{{ item.category }}</td></tr>
+          {% if item.color %}<tr><th>Color</th><td>{{ item.color }}</td></tr>{% endif %}
+          {% if item.brand %}<tr><th>Brand</th><td>{{ item.brand }}</td></tr>{% endif %}
+          {% if item.size %}<tr><th>Size</th><td>{{ item.size }}</td></tr>{% endif %}
+          <tr><th>Branch</th><td>{{ item.branch.name if item.branch else '-' }}</td></tr>
+          {% if item.found_location %}<tr><th>Found Location</th><td>{{ item.found_location }}</td></tr>{% endif %}
+          {% if item.lost_location %}<tr><th>Lost Location</th><td>{{ item.lost_location }}</td></tr>{% endif %}
+          {% if item.found_date %}<tr><th>Found Date</th><td>{{ item.found_date }}</td></tr>{% endif %}
+          {% if item.lost_date %}<tr><th>Lost Date</th><td>{{ item.lost_date }}</td></tr>{% endif %}
+          {% if item.approximate_time %}<tr><th>Approximate Time</th><td>{{ item.approximate_time }}</td></tr>{% endif %}
+          {% if full_access and item.additional_details %}<tr><th>Additional Details</th><td>{{ item.additional_details }}</td></tr>{% endif %}
+          {% if full_access and item.returned_to %}<tr><th>Returned To</th><td>{{ item.returned_to }} ({{ item.returned_at.strftime('%Y-%m-%d %H:%M') if item.returned_at else '' }})</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-2" style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+      {% if can_claim %}
+        <a href="/items/{{ item.id }}/claim" class="btn btn-accent">Claim This Item</a>
+      {% endif %}
+
+      {% if can_manage and item.status == 'PENDING_REVIEW' %}
+        <form action="/admin/items/{{ item.id }}/approve" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-success">Approve &amp; Publish</button>
+        </form>
+        <form action="/admin/items/{{ item.id }}/reject" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if can_manage and item.status == 'READY_FOR_COLLECTION' %}
+      <div class="card mt-2" style="background:var(--surface-alt);">
+        <h3 style="margin-top:0;">Record Physical Handover</h3>
+        <form action="/admin/items/{{ item.id }}/handover" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-group">
+            <label for="returned_to">Returned To (Student / Parent Name) <span class="required-star">*</span></label>
+            <input type="text" id="returned_to" name="returned_to" required placeholder="e.g. Aarav Sharma (Class 6-B)">
+          </div>
+          <div class="form-group">
+            <label for="handover_notes">Handover Notes</label>
+            <input type="text" id="handover_notes" name="handover_notes" placeholder="ID verified at reception desk">
+          </div>
+          <button type="submit" class="btn btn-success">Confirm Handover &amp; Mark Returned</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

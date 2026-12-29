@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Report Found Item — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-header">
+    <h1 class="card-title">Report a Found Item</h1>
+    <span class="badge badge-found">FOUND ITEM</span>
+  </div>
+  <p class="muted">Found reports enter verification first and are published once approved by a Branch Admin or Teacher.</p>
+
+  <form action="/items/report/found" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="title">Item Name <span class="required-star">*</span></label>
+        <input type="text" id="title" name="title" required placeholder="e.g. Pencil Box, Water Bottle">
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category <span class="required-star">*</span></label>
+        <select id="category" name="category" required>
+          <option value="">Select category...</option>
+          {% for c in categories %}
+            <option value="{{ c.name }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="color">Color</label>
+        <input type="text" id="color" name="color" placeholder="e.g. Blue, Black">
+      </div>
+
+      <div class="form-group">
+        <label for="brand">Brand</label>
+        <input type="text" id="brand" name="brand" placeholder="e.g. Wildcraft, Cello">
+      </div>
+
+      <div class="form-group">
+        <label for="branch_id">KMGS Branch <span class="required-star">*</span></label>
+        <select id="branch_id" name="branch_id" required>
+          <option value="">Select branch...</option>
+          {% for b in branches %}
+            <option value="{{ b.id }}" {% if preselected_branch == b.id %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="found_location">Location Found</label>
+        <input type="text" id="found_location" name="found_location" placeholder="e.g. Ground Floor Corridor, Canteen">
+      </div>
+
+      <div class="form-group">
+        <label for="found_date">Date Found</label>
+        <input type="date" id="found_date" name="found_date" value="{{ today_str }}">
+      </div>
+
+      <div class="form-group">
+        <label for="approximate_time">Approximate Time</label>
+        <input type="text" id="approximate_time" name="approximate_time" placeholder="e.g. 11:45 AM">
+      </div>
+
+      <div class="form-group">
+        <label for="size">Size (optional)</label>
+        <input type="text" id="size" name="size" placeholder="e.g. Small, 1 Litre">
+      </div>
+
+      <div class="form-group">
+        <label for="photo">Photo (JPG/PNG/WEBP, max 5 MB)</label>
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" data-preview="found-preview">
+        <span id="upload-client-error" class="help-text" style="color:var(--danger);"></span>
+        <img id="found-preview" class="preview-box" alt="Preview">
+      </div>
+
+      <div class="form-group full">
+        <label for="description">Description <span class="required-star">*</span></label>
+        <textarea id="description" name="description" rows="3" required placeholder="Describe appearance and condition"></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label for="additional_details">Private Verification Details (visible only to staff/admin)</label>
+        <textarea id="additional_details" name="additional_details" rows="2" placeholder="For valuable items, note hidden stickers, lockscreen, or contents for admin verification"></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-accent">Submit Found Report</button>
+    <a href="/dashboard" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/items.js"></script>
+{% endblock %}

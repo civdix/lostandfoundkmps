@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Search Found Items — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Search Found Items</h1>
+    <p class="muted" style="margin:0.2rem 0 0;">Search across all KMGS campuses or filter by a specific branch.</p>
+  </div>
+  <a href="/items/report/lost" class="btn btn-primary">Didn't find it? Report Lost Item</a>
+</div>
+
+<form id="search-filter-form" action="/items" method="get" class="filter-panel">
+  <div class="filter-grid">
+    <div class="form-group" style="margin:0;">
+      <label for="q">Keyword</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="e.g. black bottle, Wildcraft">
+    </div>
+
+    <div class="form-group" style="margin:0;">
+      <label for="branch_id">KMGS Branch</label>
+      <select id="branch_id" name="branch_id">
+        <option value="">☑ All KMGS Branches</option>
+        {% for b in branches %}
+          <option value="{{ b.id }}" {% if filters.branch_id == b.id %}selected{% endif %}>{{ b.short_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group" style="margin:0;">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c.name }}" {% if filters.category == c.name %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group" style="margin:0;">
+      <label for="search-sort">Sort By</label>
+      <select id="search-sort" name="sort">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+        <option value="relevant" {% if filters.sort == 'relevant' %}selected{% endif %}>Most relevant</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin:0;">
+      <label for="color">Color</label>
+      <input type="text" id="color" name="color" value="{{ filters.color }}" placeholder="Black, Blue...">
+    </div>
+
+    <div class="form-group" style="margin:0;">
+      <label for="brand">Brand</label>
+      <input type="text" id="brand" name="brand" value="{{ filters.brand }}" placeholder="Wildcraft, Milton...">
+    </div>
+
+    <div class="form-group" style="margin:0;">
+      <label for="date_from">From Date</label>
+      <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+    </div>
+
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="btn btn-primary" style="flex:1;">Filter</button>
+      <a href="/items" class="btn btn-outline">Reset</a>
+    </div>
+  </div>
+</form>
+
+<p class="muted mb-2">Showing {{ items|length }} of {{ total }} matching item(s)</p>
+
+{% if items %}
+  <div class="grid grid-3">
+    {% for item in items %}
+      <article class="card item-card">
+        <div>
+          {% if item.image_path and not item.hide_photo %}
+            <img src="/uploads/{{ item.image_path }}" alt="{{ item.title }}" class="item-thumb mb-1">
+          {% else %}
+            <div class="item-thumb-placeholder mb-1">
+              <strong>{{ item.category }}</strong>
+              <span>{% if item.is_redacted %}Details hidden for verification{% else %}No photo provided{% endif %}</span>
+            </div>
+          {% endif %}
+
+          <div class="mb-1">
+            <span class="badge badge-{{ item.status.lower() }}">{{ item.status.replace('_', ' ') }}</span>
+            <span class="item-code">{{ item.item_code }}</span>
+          </div>
+          <h3 style="margin:0.25rem 0;">{{ item.title }}</h3>
+          <p class="muted" style="font-size:0.86rem;margin:0.25rem 0 0.5rem;">{{ item.description[:120] }}{% if item.description|length > 120 %}...{% endif %}</p>
+          <div class="item-meta">
+            <span><strong>Branch:</strong> {{ item.branch.short_name if item.branch else 'KMGS' }}</span>
+            {% if item.color %}<span><strong>Color:</strong> {{ item.color }}</span>{% endif %}
+            {% if item.brand %}<span><strong>Brand:</strong> {{ item.brand }}</span>{% endif %}
+            {% if item.found_date %}<span><strong>Found Date:</strong> {{ item.found_date }}</span>{% endif %}
+          </div>
+        </div>
+        <a href="/items/{{ item.item_code }}" class="btn btn-primary btn-sm">View Item</a>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+    <div class="pagination">
+      {% if page > 1 %}
+        <a href="/items?q={{ filters.q }}&category={{ filters.category }}&branch_id={{ filters.branch_id or '' }}&color={{ filters.color }}&brand={{ filters.brand }}&sort={{ filters.sort }}&page={{ page - 1 }}" class="btn btn-outline btn-sm">← Previous</a>
+      {% endif %}
+      <span class="muted">Page {{ page }} of {{ total_pages }}</span>
+      {% if page < total_pages %}
+        <a href="/items?q={{ filters.q }}&category={{ filters.category }}&branch_id={{ filters.branch_id or '' }}&color={{ filters.color }}&brand={{ filters.brand }}&sort={{ filters.sort }}&page={{ page + 1 }}" class="btn btn-outline btn-sm">Next →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% else %}
+  <div class="card" style="text-align:center;padding:2rem;">
+    <h3>No matching found items</h3>
+    <p class="muted">Try clearing some filters or searching across all KMGS branches, or report your lost item so SmartMatch can alert you.</p>
+    <a href="/items/report/lost" class="btn btn-primary mt-1">Report Lost Item</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/search.js"></script>
+{% endblock %}

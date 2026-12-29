@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+venv/
+.venv/
+env/
+
+# Environment & Local DB
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads & generated QR cache
+uploads/*
+!uploads/.gitkeep
+
+# Testing & IDE
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/

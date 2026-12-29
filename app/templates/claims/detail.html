@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Claim #{{ claim.id }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-2">
+  <a href="{% if is_admin %}/admin/claims{% else %}/claims{% endif %}" class="btn btn-outline btn-sm">← Back to Claims</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title">Claim #{{ claim.id }}</h1>
+      <span class="badge badge-{{ claim.status.lower() }}">{{ claim.status.replace('_', ' ') }}</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Item</th><td><a href="/items/{{ claim.item.item_code }}">{{ claim.item.title }} ({{ claim.item.item_code }})</a></td></tr>
+          <tr><th>Branch</th><td>{{ claim.item.branch.name if claim.item.branch else '-' }}</td></tr>
+          <tr><th>Item Status</th><td><span class="badge badge-{{ claim.item.status.lower() }}">{{ claim.item.status.replace('_', ' ') }}</span></td></tr>
+          <tr><th>Claimant</th><td>{{ claim.claimant.full_name }} ({{ claim.claimant.role }}){% if claim.claimant.class_name %} · Class {{ claim.claimant.class_name }}-{{ claim.claimant.section or '' }}{% endif %}</td></tr>
+          <tr><th>When Lost</th><td>{{ claim.lost_when or '-' }}</td></tr>
+          <tr><th>Claim Reason</th><td>{{ claim.claim_reason }}</td></tr>
+          <tr><th>Identifying Feature / Verification Answer</th><td>{{ claim.verification_answer }}</td></tr>
+          {% if claim.review_notes %}<tr><th>Reviewer Notes</th><td>{{ claim.review_notes }}</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if claim.proof_image_path %}
+      <div class="mt-2">
+        <strong>Uploaded Evidence:</strong>
+        <img src="/uploads/{{ claim.proof_image_path }}" alt="Claim evidence" style="max-height:240px;margin-top:0.5rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    {% if is_reviewer %}
+      <div class="card-header">
+        <h2 class="card-title">Verification &amp; Review Actions</h2>
+      </div>
+      {% if claim.item.additional_details %}
+        <div class="alert alert-info">
+          <strong>Private Item Verification Notes:</strong><br>
+          {{ claim.item.additional_details }}
+        </div>
+      {% endif %}
+
+      {% if claim.status in ['PENDING', 'UNDER_REVIEW', 'MORE_INFO_REQUESTED'] %}
+        <form action="/admin/claims/{{ claim.id }}/review" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-group">
+            <label for="review_notes">Review Notes / Question for Claimant</label>
+            <textarea id="review_notes" name="review_notes" rows="3" placeholder="Enter approval remarks, rejection reason, or additional verification question..."></textarea>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <button type="submit" name="action" value="APPROVE" class="btn btn-success">Approve Claim</button>
+            <button type="submit" name="action" value="REQUEST_INFO" class="btn btn-accent">Request More Info</button>
+            <button type="submit" name="action" value="REJECT" class="btn btn-danger" data-confirm="Reject this claim?">Reject Claim</button>
+          </div>
+        </form>
+      {% elif claim.status == 'APPROVED' and claim.item.status == 'READY_FOR_COLLECTION' %}
+        <div class="alert alert-success">Claim approved! Item is <strong>READY FOR COLLECTION</strong>.</div>
+        <form action="/admin/items/{{ claim.item.id }}/handover" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-group">
+            <label for="returned_to">Returned To <span class="required-star">*</span></label>
+            <input type="text" id="returned_to" name="returned_to" value="{{ claim.claimant.full_name }}" required>
+          </div>
+          <div class="form-group">
+            <label for="handover_notes">Handover Notes</label>
+            <input type="text" id="handover_notes" name="handover_notes" placeholder="Handed over after verifying school ID">
+          </div>
+          <button type="submit" class="btn btn-success">Record Physical Handover → RETURNED</button>
+        </form>
+      {% else %}
+        <p class="muted">This claim has already been finalized ({{ claim.status }}).</p>
+      {% endif %}
+    {% endif %}
+
+    {% if is_owner and claim.status == 'MORE_INFO_REQUESTED' %}
+      <div class="card-header">
+        <h2 class="card-title">Provide Requested Information</h2>
+      </div>
+      <div class="alert alert-info">
+        <strong>Reviewer Request:</strong> {{ claim.review_notes or "Please provide additional identifying proof." }}
+      </div>
+      <form action="/claims/{{ claim.id }}/followup" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-group">
+          <label for="additional_answer">Additional Details <span class="required-star">*</span></label>
+          <textarea id="additional_answer" name="additional_answer" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Reply</button>
+      </form>
+    {% elif not is_reviewer %}
+      <div class="card-header"><h2 class="card-title">Claim Progress</h2></div>
+      {% if claim.status == 'APPROVED' %}
+        <div class="alert alert-success">
+          Your claim is approved!
+          {% if claim.item.status == 'READY_FOR_COLLECTION' %}
+            Your item is <strong>ready for collection</strong> at {{ claim.item.branch.name if claim.item.branch else 'your branch' }}.
+          {% elif claim.item.status == 'RETURNED' %}
+            Item has been handed over and marked as <strong>RETURNED</strong>.
+          {% endif %}
+        </div>
+      {% elif claim.status == 'REJECTED' %}
+        <div class="alert alert-error">This claim was rejected. {{ claim.review_notes or '' }}</div>
+      {% else %}
+        <p class="muted">Your claim is currently being reviewed by your campus Lost &amp; Found administrator.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/claims.js"></script>
+{% endblock %}

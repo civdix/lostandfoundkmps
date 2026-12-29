@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Analytics — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  {% include "admin/_sidebar.html" %}
+
+  <div>
+    <div class="section-header">
+      <h1>Lost &amp; Found Analytics</h1>
+      {% if current_user.role == 'SUPER_ADMIN' %}
+        <form action="/admin/analytics" method="get" style="display:flex;gap:0.5rem;">
+          <select name="branch_id" onchange="this.form.submit()">
+            <option value="">All KMGS Branches</option>
+            {% for b in branches %}
+              <option value="{{ b.id }}" {% if selected_branch_id == b.id %}selected{% endif %}>{{ b.short_name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-4 mb-2">
+      <div class="stat-card"><div class="stat-label">Total Lost</div><div class="stat-value">{{ analytics.total_lost }}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Found</div><div class="stat-value">{{ analytics.total_found }}</div></div>
+      <div class="stat-card success"><div class="stat-label">Return Rate</div><div class="stat-value">{{ analytics.return_rate }}%</div></div>
+      <div class="stat-card accent"><div class="stat-label">Avg Return Time</div><div class="stat-value">{{ analytics.avg_return_days }}d</div></div>
+      <div class="stat-card success"><div class="stat-label">Claim Approval Rate</div><div class="stat-value">{{ analytics.claim_approval_rate }}%</div></div>
+      <div class="stat-card"><div class="stat-label">Unclaimed Found</div><div class="stat-value">{{ analytics.unclaimed_found }}</div></div>
+      <div class="stat-card"><div class="stat-label">Ready Collection</div><div class="stat-value">{{ analytics.ready_collection }}</div></div>
+      <div class="stat-card"><div class="stat-label">SmartMatch Links</div><div class="stat-value">{{ analytics.total_matches }}</div></div>
+    </div>
+
+    <div class="grid grid-2">
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Most Common Categories</h2></div>
+        {% if analytics.top_categories %}
+          {% set max_cat = analytics.top_categories[0][1] %}
+          <div class="bar-chart">
+            {% for cat_name, cnt in analytics.top_categories %}
+              <div class="bar-row">
+                <span>{{ cat_name }}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:{{ (cnt / max_cat * 100)|round }}%;"></div></div>
+                <strong>{{ cnt }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">No category data yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Most Common Locations</h2></div>
+        {% if analytics.top_locations %}
+          {% set max_loc = analytics.top_locations[0][1] %}
+          <div class="bar-chart">
+            {% for loc_name, cnt in analytics.top_locations %}
+              <div class="bar-row">
+                <span>{{ loc_name }}</span>
+                <div class="bar-track"><div class="bar-fill accent" style="width:{{ (cnt / max_loc * 100)|round }}%;"></div></div>
+                <strong>{{ cnt }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">No location data yet.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="grid grid-2 mt-2">
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Monthly Reports</h2></div>
+        {% if analytics.monthly_series %}
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Month</th><th>Lost</th><th>Found</th><th>Returned</th><th>Total</th></tr></thead>
+              <tbody>
+                {% for row in analytics.monthly_series %}
+                  <tr>
+                    <td><strong>{{ row.month }}</strong></td>
+                    <td>{{ row.lost }}</td>
+                    <td>{{ row.found }}</td>
+                    <td>{{ row.returned }}</td>
+                    <td>{{ row.total }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="muted">No monthly report data yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Branch Breakdown</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Branch</th><th>Lost</th><th>Found</th><th>Returned</th><th>Rate</th></tr></thead>
+            <tbody>
+              {% for b in analytics.branch_rows %}
+                <tr>
+                  <td><strong>{{ b.short_name }}</strong></td>
+                  <td>{{ b.lost }}</td>
+                  <td>{{ b.found }}</td>
+                  <td>{{ b.returned }}</td>
+                  <td>{{ b.return_rate }}%</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

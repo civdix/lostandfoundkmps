@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Report Lost Item — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <div class="card-header">
+    <h1 class="card-title">Report a Lost Item</h1>
+    <span class="badge badge-lost">LOST ITEM</span>
+  </div>
+  <p class="muted">SmartMatch will automatically search all KMGS campuses for matching found items.</p>
+
+  <form action="/items/report/lost" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="title">What did you lose? <span class="required-star">*</span></label>
+        <input type="text" id="title" name="title" required placeholder="e.g. Black Wildcraft Water Bottle">
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category <span class="required-star">*</span></label>
+        <select id="category" name="category" required>
+          <option value="">Select category...</option>
+          {% for c in categories %}
+            <option value="{{ c.name }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="color">Color</label>
+        <input type="text" id="color" name="color" placeholder="e.g. Black, Navy Blue">
+      </div>
+
+      <div class="form-group">
+        <label for="brand">Brand</label>
+        <input type="text" id="brand" name="brand" placeholder="e.g. Wildcraft, Skybags, Milton">
+      </div>
+
+      <div class="form-group">
+        <label for="branch_id">KMGS Branch <span class="required-star">*</span></label>
+        <select id="branch_id" name="branch_id" required>
+          <option value="">Select branch...</option>
+          {% for b in branches %}
+            <option value="{{ b.id }}" {% if current_user.branch_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="lost_location">Where did you lose it?</label>
+        <input type="text" id="lost_location" name="lost_location" placeholder="e.g. Basketball Court, Library, Bus 4">
+      </div>
+
+      <div class="form-group">
+        <label for="lost_date">Date Lost</label>
+        <input type="date" id="lost_date" name="lost_date" value="{{ today_str }}">
+      </div>
+
+      <div class="form-group">
+        <label for="approximate_time">Approximate Time</label>
+        <input type="text" id="approximate_time" name="approximate_time" placeholder="e.g. 12:30 PM">
+      </div>
+
+      <div class="form-group">
+        <label for="size">Size (optional)</label>
+        <input type="text" id="size" name="size" placeholder="e.g. 1 Litre, Medium">
+      </div>
+
+      <div class="form-group">
+        <label for="photo">Upload Photo (optional, max 5 MB)</label>
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" data-preview="lost-preview">
+        <span id="upload-client-error" class="help-text" style="color:var(--danger);"></span>
+        <img id="lost-preview" class="preview-box" alt="Preview">
+      </div>
+
+      <div class="form-group full">
+        <label for="description">Description &amp; Identifying Features <span class="required-star">*</span></label>
+        <textarea id="description" name="description" rows="3" required placeholder="Mention stickers, name tags, scratches, or unique marks"></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label for="additional_details">Additional Private Notes (optional)</label>
+        <textarea id="additional_details" name="additional_details" rows="2" placeholder="Extra details to help staff verify"></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Report Lost Item</button>
+    <a href="/dashboard" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/items.js"></script>
+{% endblock %}

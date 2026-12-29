@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Login — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card form-card-narrow">
+  <div class="auth-logo-wrap">
+    <img src="/static/img/kmgs-logo.png" alt="Kanha Makhan Group of Schools" class="auth-logo">
+  </div>
+  <div class="card-header" style="justify-content:center;">
+    <h1 class="card-title" style="text-align:center;">Sign In to KMGS Lost &amp; Found</h1>
+  </div>
+
+  <form action="/login" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next_url" value="{{ next_url or '/dashboard' }}">
+
+    <div class="form-group">
+      <label for="identifier">Admission No / Employee ID / Email <span class="required-star">*</span></label>
+      <input
+        type="text"
+        id="identifier"
+        name="identifier"
+        value="{{ identifier_value or email_value or '' }}"
+        placeholder="e.g. KMGS-VND-0642, EMP-MTR-1001, or email"
+        required
+        autocomplete="username"
+        autofocus
+      >
+      <span class="help-text">Students: Admission No · Teachers: Employee ID · Parents &amp; Admins: Email</span>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password <span class="required-star">*</span></label>
+      <input type="password" id="password" name="password" required autocomplete="current-password">
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+  </form>
+
+  <p class="mt-2 muted" style="font-size:0.88rem;text-align:center;">
+    New student, teacher, or parent? <a href="/register">Create an account</a>
+  </p>
+</div>
+{% endblock %}
